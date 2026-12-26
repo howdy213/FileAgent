@@ -29,6 +29,9 @@ using namespace std;
 using namespace WinUtils;
 
 int APIENTRY wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
+    // 必须在任何窗口创建之前启用 DPI 感知，避免提示框被系统拉伸导致模糊
+    WinUtils::EnableDpiAwareness();
+
     // 设置日志（日志文件位于程序目录）
     LoggerCore::Inst().SetDefaultStrategies((GetCurrentProcessFSDir() / (APP_NAME + L".log")).wstring());
     LoggerCore::Inst().EnableAllApartments();
@@ -50,6 +53,11 @@ int APIENTRY wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
         return IsInstalled() ? 0 : 1;
     }
 
+    if (parser.hasCommand(TS("ensure"))) {
+        // 静默重新注册：不弹任何窗口，仅重写打开方式
+        return Ensure() ? 0 : 1;
+    }
+
     if (parser.hasCommand(TS("install"))) {
         return Install() ? 0 : 1;
     }
@@ -60,7 +68,7 @@ int APIENTRY wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
         // 无命令时，取第一个参数作为文件路径
         auto params = parser.getParams(TS(""));
         if (!params.empty()) {
-            // 兼容不带前缀的裸命令（install / uninstall / status）
+            // 兼容不带前缀的裸命令（install / uninstall / ensure / status）
             wstring bare = params[0];
             for (auto& c : bare) c = static_cast<wchar_t>(towlower(c));
             if (bare == L"status" || bare == L"isinstalled") {
@@ -68,6 +76,9 @@ int APIENTRY wWinMain(HINSTANCE, HINSTANCE, LPWSTR lpCmdLine, int) {
             }
             if (bare == L"install") {
                 return Install() ? 0 : 1;
+            }
+            if (bare == L"ensure") {
+                return Ensure() ? 0 : 1;
             }
             if (bare == L"uninstall") {
                 return Uninstall() ? 0 : 1;

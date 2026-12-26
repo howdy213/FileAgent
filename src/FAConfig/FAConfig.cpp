@@ -107,6 +107,9 @@ static void RefreshRegistration() {
 		SetWindowTextW(button, g_displayedRegistered ? L"卸载注册" : L"注册");
 		EnableWindow(button, available);
 	}
+	if (HWND reinstall = g_hList ? GetDlgItem(GetParent(g_hList), IDC_BTN_REINSTALL) : nullptr) {
+		EnableWindow(reinstall, available);
+	}
 	UpdateStatus();
 }
 
@@ -652,7 +655,7 @@ static void LayoutControls(HWND hWnd) {
 		}
 	}
 
-	const int buttonX = clientW - margin - buttonW * 5 - gap * 4;
+	const int buttonX = clientW - margin - buttonW * 6 - gap * 5;
 	if (g_hChkEnabled) {
 		SetWindowPos(g_hChkEnabled, nullptr, margin, buttonY + 5, 180, 22, SWP_NOZORDER);
 	}
@@ -661,9 +664,10 @@ static void LayoutControls(HWND hWnd) {
 		GetDlgItem(hWnd, IDC_BTN_DELETE),
 		GetDlgItem(hWnd, IDC_BTN_BROWSE),
 		GetDlgItem(hWnd, IDC_BTN_REFRESH),
-		GetDlgItem(hWnd, IDC_BTN_REGISTER)
+		GetDlgItem(hWnd, IDC_BTN_REGISTER),
+		GetDlgItem(hWnd, IDC_BTN_REINSTALL)
 	};
-	for (int i = 0; i < 5; ++i) {
+	for (int i = 0; i < 6; ++i) {
 		if (buttons[i]) {
 			SetWindowPos(buttons[i], nullptr, buttonX + i * (buttonW + gap), buttonY,
 				buttonW, buttonH, SWP_NOZORDER);
@@ -721,6 +725,8 @@ static void CreateControls(HWND hWnd) {
 		0, 0, 0, 0, hWnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_BTN_REFRESH)), g_hInst, nullptr);
 	CreateWindowW(L"BUTTON", L"注册", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
 		0, 0, 0, 0, hWnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_BTN_REGISTER)), g_hInst, nullptr);
+	CreateWindowW(L"BUTTON", L"重新安装", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_PUSHBUTTON,
+		0, 0, 0, 0, hWnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_BTN_REINSTALL)), g_hInst, nullptr);
 
 	g_hChkEnabled = CreateWindowW(L"BUTTON", L"启用命令行参数", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX,
 		0, 0, 0, 0, hWnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_CHK_ENABLED)), g_hInst, nullptr);
@@ -878,7 +884,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 	case WM_GETMINMAXINFO:
 	{
 		auto info = reinterpret_cast<MINMAXINFO*>(lParam);
-		info->ptMinTrackSize.x = 680;
+		info->ptMinTrackSize.x = 820;
 		info->ptMinTrackSize.y = 620;
 		return 0;
 	}
@@ -950,6 +956,17 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 			RefreshRegistration();
 			return 0;
 		}
+		case IDC_BTN_REINSTALL:
+			if (!ReinstallToSystem()) {
+				MessageBoxW(hWnd, L"重新安装失败，请确认同目录下的 FileAgent.exe 可以正常运行。",
+					L"错误", MB_OK | MB_ICONERROR);
+			}
+			else {
+				MessageBoxW(hWnd, L"已重新注册：文件打开方式已指向当前 FileAgent.exe。",
+					L"重新安装", MB_OK | MB_ICONINFORMATION);
+			}
+			RefreshRegistration();
+			return 0;
 		case IDC_CHK_ENABLED:
 			if (HIWORD(wParam) == BN_CLICKED) {
 				const bool enable = SendMessageW(g_hChkEnabled, BM_GETCHECK, 0, 0) == BST_CHECKED;

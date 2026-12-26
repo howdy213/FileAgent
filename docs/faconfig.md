@@ -18,6 +18,7 @@
   - 修改后点击“保存”写入 `FileAgent.ini`，点击“重新加载”从文件重新读取；保存结果会显示在状态栏。
 - 状态栏依次显示：别名数量、命令行启用状态、FileAgent 注册状态、最近一次 FileAgent.ini 操作结果。
 - “注册 / 卸载注册”按钮通过调用同目录的 `FileAgent.exe install/uninstall` 完成，并实时显示当前注册状态。
+- “重新安装”按钮调用 `FileAgent.exe --ensure`：不弹 FileAgent 自身窗口，直接把所有扩展名的打开方式重写为当前 `FileAgent.exe` 路径，成功后由 FAConfig 弹出“已重新注册”提示。
 
 ## 命令行调用
 

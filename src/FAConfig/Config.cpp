@@ -149,6 +149,7 @@ bool ResolveAliasValue(const wstring& name, wstring& value) {
 //   status    -> 0 已安装 / 1 未安装
 //   install   -> 0 成功 / 1 失败
 //   uninstall -> 0 成功 / 1 失败
+//   ensure    -> 0 成功 / 1 失败
 static bool RunFileAgent(const wstring& arguments, DWORD& exitCode) {
 	const fs::path agentPath = GetConfigDirectory() / FILE_AGENT_EXE_NAME;
 	if (!fs::exists(agentPath)) return false;
@@ -190,6 +191,12 @@ bool RegisterToSystem() {
 bool UnregisterFromSystem() {
 	DWORD exitCode = 1;
 	return RunFileAgent(L"--uninstall", exitCode) && exitCode == 0;
+}
+
+// 静默重新注册：把文件打开方式重写为当前 FileAgent.exe 的路径
+bool ReinstallToSystem() {
+	DWORD exitCode = 1;
+	return RunFileAgent(L"--ensure", exitCode) && exitCode == 0;
 }
 
 wstring GetRegistrationSummary() {

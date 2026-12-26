@@ -84,6 +84,8 @@ bool IsRegistered();
 bool RegisterToSystem();
 // 调用 FileAgent.exe uninstall
 bool UnregisterFromSystem();
+// 调用 FileAgent.exe --ensure（静默重新注册）
+bool ReinstallToSystem();
 // 注册状态描述，例如“已注册（FileAgent 已安装）”
 std::wstring GetRegistrationSummary();
 

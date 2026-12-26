@@ -166,6 +166,11 @@ def unregister_faconfig() -> bool:
     return run_fileagent(["--uninstall"]) == 0
 
 
+def reinstall_faconfig() -> bool:
+    """调用 FileAgent.exe --ensure（静默重新注册，不弹 FileAgent 自己的窗口）。"""
+    return run_fileagent(["--ensure"]) == 0
+
+
 def ansi_encoding() -> str:
     """返回 FAConfig.ini 应使用的编码名。
 
@@ -887,6 +892,8 @@ class App(tk.Tk):
         self.reg_button = ttk.Button(reg_row, text="注册", command=self._toggle_registration)
         self.reg_button.pack(side=tk.RIGHT)
         ttk.Button(reg_row, text="刷新", command=self._refresh_registration).pack(side=tk.RIGHT, padx=6)
+        self.reinstall_button = ttk.Button(reg_row, text="重新安装", command=self._reinstall_registration)
+        self.reinstall_button.pack(side=tk.RIGHT)
         path_frame.columnconfigure(1, weight=1)
         path_frame.columnconfigure(2, weight=0)
 
@@ -1094,12 +1101,14 @@ class App(tk.Tk):
         if not exe.exists():
             self.reg_var.set(f"未找到 {exe}")
             self.reg_button.configure(text="注册", state=tk.DISABLED)
+            self.reinstall_button.configure(state=tk.DISABLED)
             self._displayed_registered = False
             return
         registered = is_registered()
         self._displayed_registered = registered
         self.reg_var.set("已注册（FileAgent 已安装）" if registered else "未注册（FileAgent 未安装）")
         self.reg_button.configure(text="卸载注册" if registered else "注册", state=tk.NORMAL)
+        self.reinstall_button.configure(state=tk.NORMAL)
 
     def _toggle_registration(self) -> None:
         exe = fileagent_exe()
@@ -1119,6 +1128,19 @@ class App(tk.Tk):
             messagebox.showerror("错误", "卸载注册失败。" if registered else "注册失败。")
             return
         self.log("已卸载注册。" if registered else "已注册 FAConfig。")
+        self._refresh_registration()
+
+    def _reinstall_registration(self) -> None:
+        """重新安装：调用 FileAgent.exe --ensure，把打开方式重写到当前程序路径。"""
+        exe = fileagent_exe()
+        if not exe.exists():
+            messagebox.showwarning("提示", f"未找到 FileAgent.exe：\n{exe}\n请将其放到 FAConfig.ini 所在目录。")
+            return
+        if not reinstall_faconfig():
+            messagebox.showerror("错误", "重新安装失败。")
+            return
+        messagebox.showinfo("重新安装", "已重新注册：文件打开方式已指向当前 FileAgent.exe。")
+        self.log("已重新注册（--ensure）。")
         self._refresh_registration()
 
     # ---- 加载 / 保存 ----

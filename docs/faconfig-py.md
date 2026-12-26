@@ -14,7 +14,7 @@
 - **ClassIsland**：选择 `ClassIsland.exe` 后自动定位 `data\Config\Automations`，并从 `data\Profiles\Default.json` 读取科目；“生成并导入...”为每个别名生成自动化并写入 `Automations\FileAgent.json`（存在时自动备份），也可导入 JSON、“打开 ClassIsland”“强制关闭 ClassIsland”。
 - **FileAgent.ini**：直接编辑 `BackupDir`、`BackupRoot`、`Extensions`、`EnaPath` 与 `Overwrite`、`OpenCopy`、`AddTimestamp`，保存后 FileAgent 下次启动生效。`EnaPath` 可通过“浏览...”选择 exe，备份成功且文件确有更新时会以 `-toast` 弹出浮窗通知。
 
-顶部“路径设置”显示 `FAConfig.ini` 位置与 FileAgent 注册状态，可手动刷新或注册/卸载注册（委托同目录 `FileAgent.exe`，退出码 0 表示已注册）。
+顶部“路径设置”显示 `FAConfig.ini` 位置与 FileAgent 注册状态，可手动刷新或注册/卸载注册（委托同目录 `FileAgent.exe`，退出码 0 表示已注册）。“重新安装”按钮调用 `FileAgent.exe --ensure`，把打开方式静默重写为当前程序路径，完成后由脚本弹出“已重新注册”提示。
 
 ## ClassIsland 自动化
 

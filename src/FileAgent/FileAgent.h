@@ -71,4 +71,5 @@ std::wstring GetProgID(const std::wstring& ext);
 bool IsInstalled();
 bool Install();
 bool Uninstall();
+bool Ensure();
 void AgentOpen(const std::wstring& filePath);

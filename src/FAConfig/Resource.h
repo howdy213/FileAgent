@@ -42,6 +42,7 @@
 #define IDC_BTN_FA_RELOAD		1026
 #define IDC_FA_ENAPATH			1027
 #define IDC_BTN_FA_BROWSEENA	1028
+#define IDC_BTN_REINSTALL		1029
 #ifndef IDC_STATIC
 #define IDC_STATIC				-1
 #endif
